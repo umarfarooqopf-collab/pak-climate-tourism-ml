@@ -56,3 +56,4 @@ next-env.d.ts
 # Ensure essential data and ML model weights are tracked in git
 !api/data/climate_daily.csv
 !api/results/random_forest_overall.joblib
+

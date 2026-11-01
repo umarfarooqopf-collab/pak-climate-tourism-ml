@@ -192,3 +192,4 @@ def predict(trip: Trip):
         },
         "advice": advice,
     }
+
