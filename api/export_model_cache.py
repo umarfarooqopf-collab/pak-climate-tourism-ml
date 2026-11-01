@@ -135,3 +135,4 @@ with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
     json.dump({"places": places, "predictions": predictions}, f)
 
 print(f"Successfully generated cache for {len(predictions)} combinations at {OUTPUT_PATH}")
+

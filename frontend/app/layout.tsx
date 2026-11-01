@@ -24,10 +24,6 @@ export default function RootLayout({
               Climate & Tourism in Pakistan: An ML-Based Web Tool for Predicting
               Climate-Related Health Risks for Tourists.
             </p>
-            <p className="mt-1 text-slate-400">
-              Master&apos;s Research Project • Data sources: Open-Meteo ERA5 & CAMS
-              Reanalysis (2023–2025).
-            </p>
           </div>
         </footer>
       </body>

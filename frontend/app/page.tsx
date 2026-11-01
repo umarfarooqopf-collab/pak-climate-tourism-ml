@@ -121,10 +121,6 @@ export default function PlannerPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12">
       {/* Page Header */}
       <div className="text-center mb-8 sm:mb-10">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 mb-3">
-          <span className="w-2 h-2 rounded-full bg-teal-600 animate-pulse" />
-          Master&apos;s Research Project
-        </span>
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
           Climate and Tourism in Pakistan
         </h1>
