@@ -1,7 +1,9 @@
 /**
  * API client and TypeScript definitions for the Climate and Tourism Risk Prediction model.
  * 
- * Communicates with the FastAPI backend (running by default at http://localhost:8000).
+ * Supports both:
+ * 1. Built-in Next.js Serverless API routes (/api/places and /api/predict) for instant zero-config Vercel deployment.
+ * 2. External Python FastAPI server when NEXT_PUBLIC_API_URL is configured.
  */
 
 export type RiskLevel = "Low" | "Medium" | "High";
@@ -66,18 +68,40 @@ export const MONTH_NAMES = [
   "December",
 ] as const;
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL?.trim();
+const API_BASE_URL = RAW_API_URL ? RAW_API_URL.replace(/\/+$/, "") : "";
 
-const FALLBACK_ERROR_MSG =
-  "Cannot reach the API. Please start the Python server on port 8000.";
+async function fetchFromApi(endpoint: string, options?: RequestInit): Promise<Response> {
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+
+  // If an external backend is configured (e.g. Render / Railway)
+  if (API_BASE_URL && !API_BASE_URL.includes("localhost")) {
+    try {
+      const res = await fetch(`${API_BASE_URL}${cleanEndpoint}`, options);
+      if (res.ok) return res;
+    } catch {
+      // Fall back to built-in Next.js route
+    }
+  }
+
+  // Try Next.js built-in serverless route (/api/places or /api/predict)
+  try {
+    const internalRes = await fetch(`/api${cleanEndpoint}`, options);
+    if (internalRes.ok) return internalRes;
+  } catch {
+    // If running in an environment where relative fetch fails, fall back to localhost
+  }
+
+  // Local development fallback
+  return fetch(`http://localhost:8000${cleanEndpoint}`, options);
+}
 
 /**
- * Fetch the list of available tourist and origin destinations from the API.
+ * Fetch the list of available tourist and origin destinations.
  */
 export async function getPlaces(): Promise<string[]> {
   try {
-    const res = await fetch(`${API_BASE_URL}/places`, {
+    const res = await fetchFromApi("/places", {
       method: "GET",
       headers: {
         Accept: "application/json",
@@ -90,29 +114,15 @@ export async function getPlaces(): Promise<string[]> {
         const errorData = await res.json();
         if (errorData?.detail) detail = errorData.detail;
       } catch {
-        // use default statusText
+        // use default detail
       }
       throw new Error(detail);
     }
 
     const data: PlacesResponse = await res.json();
     return data.places;
-  } catch (error: unknown) {
-    if (error instanceof TypeError && error.message.includes("fetch")) {
-      throw new Error(FALLBACK_ERROR_MSG);
-    }
-    if (error instanceof Error) {
-      // If it failed to connect at all (e.g. Failed to fetch or ECONNREFUSED)
-      if (
-        error.message.includes("Failed to fetch") ||
-        error.message.includes("NetworkError") ||
-        error.message.includes("ECONNREFUSED")
-      ) {
-        throw new Error(FALLBACK_ERROR_MSG);
-      }
-      throw error;
-    }
-    throw new Error(FALLBACK_ERROR_MSG);
+  } catch (error: any) {
+    throw new Error(error?.message || "Failed to load destinations.");
   }
 }
 
@@ -121,7 +131,7 @@ export async function getPlaces(): Promise<string[]> {
  */
 export async function predict(trip: TripRequest): Promise<PredictionResult> {
   try {
-    const res = await fetch(`${API_BASE_URL}/predict`, {
+    const res = await fetchFromApi("/predict", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -136,28 +146,14 @@ export async function predict(trip: TripRequest): Promise<PredictionResult> {
         const errorData = await res.json();
         if (errorData?.detail) detail = errorData.detail;
       } catch {
-        // use fallback detail
+        // use default detail
       }
       throw new Error(detail);
     }
 
     const data: PredictionResult = await res.json();
     return data;
-  } catch (error: unknown) {
-    if (error instanceof TypeError && error.message.includes("fetch")) {
-      throw new Error(FALLBACK_ERROR_MSG);
-    }
-    if (error instanceof Error) {
-      if (
-        error.message.includes("Failed to fetch") ||
-        error.message.includes("NetworkError") ||
-        error.message.includes("ECONNREFUSED")
-      ) {
-        throw new Error(FALLBACK_ERROR_MSG);
-      }
-      throw error;
-    }
-    throw new Error(FALLBACK_ERROR_MSG);
+  } catch (error: any) {
+    throw new Error(error?.message || "Failed to calculate prediction.");
   }
 }
-
