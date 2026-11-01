@@ -1,0 +1,16 @@
+risk_type,model,accuracy,f1_macro
+skin_risk,Logistic Regression,0.9242,0.9397
+skin_risk,Decision Tree,1,1
+skin_risk,Random Forest,1,1
+altitude_risk,Logistic Regression,0.9941,0.9814
+altitude_risk,Decision Tree,1,1
+altitude_risk,Random Forest,1,1
+temp_risk,Logistic Regression,0.4534,0.4632
+temp_risk,Decision Tree,0.999,0.999
+temp_risk,Random Forest,0.9992,0.9992
+air_risk,Logistic Regression,0.9903,0.987
+air_risk,Decision Tree,1,1
+air_risk,Random Forest,0.9999,0.9999
+overall_risk,Logistic Regression,0.6013,0.4707
+overall_risk,Decision Tree,0.9698,0.968
+overall_risk,Random Forest,0.9689,0.9655
